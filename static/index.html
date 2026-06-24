@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Expert Agent</title>
+    <!-- ADICIONE O FAVICON AQUI -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐍</text></svg>">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#1e293b', // Custom dark shade
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar for chat history */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-default::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-default::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollbar-default::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        .dark .scrollbar-default::-webkit-scrollbar-thumb {
+            background-color: #475569;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gray-50 dark:bg-slate-900 text-slate-800 dark:text-gray-100 transition-colors duration-300 min-h-screen p-4 md:p-8 flex items-center justify-center font-sans">
+
+    <!-- Bento Grid Container -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-7xl w-full h-[85vh]">
+
+        <!-- SIDEBAR / HEADER CARD -->
+        <div
+            class="md:col-span-1 bg-white dark:bg-slate-800 rounded-3xl shadow-xl p-6 flex flex-col justify-between transition-colors duration-300 border border-gray-100 dark:border-slate-700">
+            <div>
+                <div class="flex items-center space-x-3 mb-8">
+                    <div
+                        class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                        🐍
+                    </div>
+                    <h1
+                        class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500">
+                        ClearAgent
+                    </h1>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 bg-indigo-50 dark:bg-slate-700/50 rounded-2xl">
+                        <h3 class="font-semibold text-indigo-900 dark:text-indigo-200 mb-1">Status</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="relative flex h-3 w-3">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                            </span>
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Online & Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-50 dark:bg-slate-700/30 rounded-2xl">
+                        <h3 class="font-semibold text-slate-700 dark:text-slate-300 mb-1">Expertise</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Python, Integração de Dispositivos, Testes
+                            e Validações</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="toggleTheme()"
+                class="mt-6 flex items-center justify-center w-full py-3 px-4 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 rounded-xl transition-all duration-200 group">
+                <span class="dark:hidden flex items-center gap-2 font-medium text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    Switch to Dark
+                </span>
+                <span class="hidden dark:flex items-center gap-2 font-medium text-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    Switch to Light
+                </span>
+            </button>
+        </div>
+
+        <!-- MAIN CHAT CARD -->
+        <div
+            class="md:col-span-3 bg-white dark:bg-slate-800 rounded-3xl shadow-xl flex flex-col overflow-hidden border border-gray-100 dark:border-slate-700">
+
+            <!-- Chat History -->
+            <div id="chat-history" class="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-default">
+                <!-- Welcome Message -->
+                <div class="flex items-start gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                        AI</div>
+                    <div
+                        class="bg-gray-100 dark:bg-slate-700/50 p-4 rounded-2xl rounded-tl-none max-w-[85%] text-slate-700 dark:text-slate-200 shadow-sm">
+                        Oi, sou o ClearAgent, seu assistente virtual para o grupo Cleartech. Como posso ajudar você
+                        hoje?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 bg-gray-50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-slate-700">
+                <div
+                    class="relative flex items-center bg-white dark:bg-slate-700 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-indigo-500 transition-all">
+                    <input type="text" id="user-input"
+                        class="flex-1 bg-transparent border-none text-slate-800 dark:text-gray-100 placeholder-gray-400 px-4 py-4 focus:outline-none"
+                        placeholder="Ask a Python question..." onkeydown="if(event.key === 'Enter') sendMessage()">
+
+                    <button onclick="sendMessage()"
+                        class="mr-2 p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl transition-colors shadow-md group">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5 transform group-hover:translate-x-0.5 transition-transform"
+                            viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="text-center mt-2">
+                    <span class="text-xs text-slate-400 dark:text-slate-500">Press Enter to send</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Management
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        // Initialize theme on load
+        initTheme();
+
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const history = document.getElementById('chat-history');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            // Display user message
+            // User bubble: Right aligned, Indigo bg
+            history.innerHTML += `
+                <div class="flex items-start gap-3 justify-end message">
+                    <div class="bg-indigo-600 text-white p-4 rounded-2xl rounded-tr-none max-w-[85%] shadow-md">
+                        ${message}
+                    </div>
+                </div>`;
+
+            inputField.value = '';
+            scrollToBottom();
+
+            // Loading Indicator
+            const loadingId = 'loading-' + Date.now();
+            history.innerHTML += `
+                <div id="${loadingId}" class="flex items-start gap-3 message">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">AI</div>
+                    <div class="bg-gray-100 dark:bg-slate-700/50 p-4 rounded-2xl rounded-tl-none max-w-[85%] text-slate-500 dark:text-slate-400">
+                        <span class="animate-pulse">Thinking...</span>
+                    </div>
+                </div>
+            `;
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+
+                // Remove loading indicator
+                document.getElementById(loadingId).remove();
+
+                // Build agent response HTML
+                // Agent bubble: Left aligned, Gray/Slate bg
+                let agentHtml = `
+                    <div class="flex items-start gap-3 message">
+                        <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-lg">AI</div>
+                        <div class="bg-gray-100 dark:bg-slate-700/50 p-5 rounded-2xl rounded-tl-none max-w-[85%] text-slate-700 dark:text-slate-200 shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden">
+                            <div class="prose dark:prose-invert max-w-none mb-2 leading-relaxed">
+                                <p>${data.answer.replace(/\n/g, '<br>')}</p>
+                            </div>
+                `;
+
+                if (data.code_sample && data.code_sample.trim() !== "") {
+                    // Styled Code Block
+                    agentHtml += `
+                        <div class="mt-4 relative group">
+                            <div class="absolute -top-3 right-4 bg-indigo-500 text-white text-xs px-2 py-1 rounded shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">Python</div>
+                            <pre class="bg-slate-900 text-gray-100 p-4 rounded-xl overflow-x-auto text-sm font-mono border border-slate-700 shadow-inner scrollbar-default"><code>${data.code_sample}</code></pre>
+                        </div>
+                    `;
+                }
+
+                agentHtml += `</div></div>`;
+                history.innerHTML += agentHtml;
+                scrollToBottom();
+
+            } catch (error) {
+                // Remove loading indicator
+                if (document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+
+                history.innerHTML += `
+                    <div class="flex items-center justify-center my-4">
+                        <div class="bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm border border-red-200 dark:border-red-800">
+                            Error: ${error.message}
+                        </div>
+                    </div>`;
+                scrollToBottom();
+            }
+        }
+
+        function scrollToBottom() {
+            const history = document.getElementById('chat-history');
+            history.scrollTop = history.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>
